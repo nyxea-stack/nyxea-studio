@@ -1,0 +1,46 @@
+services:
+  web:
+    build: .
+    container_name: nyxea_web
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      - db
+    environment:
+      APP_ENV: production
+      DB_HOST: db
+      DB_NAME: nyxea_db
+      DB_USER: nyxea_user
+      DB_PASS: nyxea_pass
+
+  db:
+    image: mysql:8.0
+    container_name: nyxea_db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: nyxea_db
+      MYSQL_USER: nyxea_user
+      MYSQL_PASSWORD: nyxea_pass
+    ports:
+      - "3307:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./migrations/001_initial_schema.sql:/docker-entrypoint-initdb.d/001_initial_schema.sql:ro
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: nyxea_pma
+    environment:
+      PMA_HOST: db
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8081:80"
+    depends_on:
+      - db
+
+volumes:
+  db_data:
