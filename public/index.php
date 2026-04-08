@@ -47,9 +47,11 @@ $isLoggedIn = isset($_SESSION['user_id']);
             On va construire ici l’authentification, la gestion de projets, les uploads de fichiers 3D et, plus tard, l’IA.
           </p>
           <?php if ($isLoggedIn): ?>
-            <p class="text-success mb-0">
-              Vous êtes connecté·e. Les espaces client et admin arriveront dans les prochaines phases.
+            <p class="text-success mb-3">
+              Vous êtes connecté·e.
             </p>
+            <a href="/submit_project.php" class="btn btn-primary btn-lg">Soumettre un projet 3D</a>
+
           <?php else: ?>
             <p class="text-muted mb-0">
               Pour commencer, créez un compte ou connectez-vous.
