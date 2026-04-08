@@ -59,6 +59,7 @@ $appName = 'Nyxéa 3D Studio';
     <title><?= htmlspecialchars($appName, ENT_QUOTES, 'UTF-8') ?> - Inscription</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="static/css/bootstrap.min.css" rel="stylesheet">
+    <link href="static/css/style.css" rel="stylesheet">
   </head>
   <body class="bg-light">
     <div class="container py-5">

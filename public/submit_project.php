@@ -11,6 +11,9 @@ require __DIR__ . '/../src/Database.php';
 require __DIR__ . '/../src/Model/Project.php';
 require __DIR__ . '/../src/Model/File.php';
 require __DIR__ . '/../src/Model/Material.php';
+require __DIR__ . '/../src/Service/EstimationEngine.php';
+
+use App\Service\EstimationEngine;
 
 if (!isset($_SESSION['user_id'])) {
     header('Location: /login.php');
@@ -75,6 +78,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 (int) $file['size']
             );
             $fileRecord->save();
+
+            // Estimation
+            $selectedMaterial = Material::findById($materialId);
+            if ($selectedMaterial) {
+                $engine = new EstimationEngine();
+                $estimate = $engine->estimate($fileRecord, $selectedMaterial);
+                $project->estimatedCost = $estimate['cost'];
+                $project->estimatedTimeMin = $estimate['timeMin'];
+                $project->save(); // Met à jour le projet en base de données
+            }
+
             $success = true;
         } else {
             $errors[] = 'Impossible de déplacer le fichier vers le stockage.';
@@ -91,11 +105,22 @@ $appName = 'Nyxéa 3D Studio';
     <title><?= htmlspecialchars($appName, ENT_QUOTES, 'UTF-8') ?> - Soumettre un Projet</title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="static/css/bootstrap.min.css" rel="stylesheet">
+    <link href="static/css/style.css" rel="stylesheet">
   </head>
   <body class="bg-light">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
       <div class="container-fluid">
-        <a class="navbar-brand" href="/index.php"><?= htmlspecialchars($appName, ENT_QUOTES, 'UTF-8') ?></a>
+        <a class="navbar-brand text-gradient fw-bold" href="/index.php"><?= htmlspecialchars($appName, ENT_QUOTES, 'UTF-8') ?></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            <li class="nav-item"><a class="nav-link" href="/dashboard.php">Mon Tableau de bord</a></li>
+            <li class="nav-item"><a class="nav-link" href="/profile.php">Mon Compte</a></li>
+            <li class="nav-item"><a class="nav-link" href="/logout.php">Se déconnecter</a></li>
+          </ul>
+        </div>
       </div>
     </nav>
 
